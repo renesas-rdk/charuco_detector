@@ -31,14 +31,18 @@
 
 // ros2 includes
 #include "rclcpp/rclcpp.hpp"
-#include <cv_bridge/cv_bridge.h>
+#include <cv_bridge/cv_bridge.hpp>
 #include <geometry_msgs/msg/pose_stamped.hpp>
 #include <geometry_msgs/msg/transform_stamped.hpp>
 #include <sensor_msgs/msg/image.hpp>
 #include <sensor_msgs/image_encodings.hpp>
-#include <image_transport/image_transport.h>
+#include <image_transport/image_transport.hpp>
 #include <tf2_ros/static_transform_broadcaster.h>
 #include <tf2_ros/transform_broadcaster.h>
+#include "tf2_ros/transform_listener.h"
+#include "tf2_ros/buffer.h"
+#include "tf2_geometry_msgs/tf2_geometry_msgs.hpp"
+
 // >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>   </includes>  <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
 
@@ -106,6 +110,7 @@ private:
 
 	std::string file_path_;
 	std::string sensor_frame_override_;
+	std::string reference_frame_;
 	std::string charuco_tf_frame_;
 	std::string image_topic_;
 	std::string camera_info_topic_;
@@ -132,6 +137,10 @@ private:
 	std::unique_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster_;
 	geometry_msgs::msg::TransformStamped transform_stamped_;
 	bool transform_stamped_valid_;
+
+	// TF components
+	tf2_ros::Buffer tf_buffer_;
+	tf2_ros::TransformListener tf_listener_;
 };
 
 // }

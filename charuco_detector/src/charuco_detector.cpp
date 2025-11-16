@@ -77,6 +77,7 @@ ChArUcoDetector::ChArUcoDetector()
 	declare_parameter("tf_parameters.tf_broadcaster_republish_rate", 10.0);
 	transform_stamped_valid_ = false;
 
+	declare_parameter("tf_parameters.reference_frame", std::string(""));
 	declare_parameter("tf_parameters.sensor_frame_override", std::string(""));
 	declare_parameter("tf_parameters.charuco_tf_frame", std::string("charuco"));
 	declare_parameter("subscribers.image_topic.topic", std::string("image_raw"));
@@ -146,6 +147,7 @@ void ChArUcoDetector::setupConfigurationFromParameterServer() {
 	transform_stamped_valid_ = false;
 
 	get_parameter("tf_parameters.sensor_frame_override", sensor_frame_override_);
+	get_parameter("tf_parameters.reference_frame", reference_frame_);
 	get_parameter("tf_parameters.charuco_tf_frame", charuco_tf_frame_);
 	get_parameter("subscribers.image_topic.topic", image_topic_);
 	get_parameter("subscribers.camera_info.topic", camera_info_topic_);
@@ -153,6 +155,27 @@ void ChArUcoDetector::setupConfigurationFromParameterServer() {
 	get_parameter("publishers.image_results_publisher.latch", imageLatch);
 	image_results_publish_topic_ = image_topic_ + std::string("_charuco_detection");
 	charuco_pose_publish_topic_ = image_topic_ + std::string("_charuco_pose");
+    
+	if (reference_frame_.empty()) {
+      reference_frame_ = sensor_frame_override_;
+    }
+
+	// After loading all parameters
+	RCLCPP_INFO(
+		this->get_logger(), "ChArUcoDetector node started with the following configuration:");
+	RCLCPP_INFO(
+		this->get_logger(), "Marker size: %f m, Marker id: %d", marker_size_, marker_id_);
+	RCLCPP_INFO(
+		this->get_logger(), "Charuco board: %d squares in X, %d squares in Y", 
+		number_of_squares_in_x_, number_of_squares_in_y_);
+	RCLCPP_INFO(
+		this->get_logger(), "Marker dictionary ID: %d, Number of bits for marker sides: %d", 
+		dictionary_id_, number_of_bits_for_markers_sides_);
+	RCLCPP_INFO(
+		this->get_logger(), "TF will publish with parent frame '%s' and child frame '%s'", 
+		reference_frame_.c_str(), charuco_tf_frame_.c_str());
+
+
 	if (dictionary_id_ > 0)
 		dictionary_ = cv::aruco::getPredefinedDictionary(cv::aruco::PREDEFINED_DICTIONARY_NAME(dictionary_id_));
 	else
@@ -233,24 +256,24 @@ void ChArUcoDetector::cameraInfoCallback(const sensor_msgs::msg::CameraInfo::Con
 		}
 	}
 	if (valid_camera_info) {
-		getCameraCalibrationCoefficient();
+		// getCameraCalibrationCoefficient();
 		camera_info_ = _msg;
-		// camera_intrinsics_matrix = cv::Mat::zeros(3, 3, CV_64F);
-		// camera_distortion_coefficients_matrix = cv::Mat::zeros(1, 5, CV_64F);
-		// for (int i = 0; i < 3; i++) {
-		// 	for (int j = 0; j < 3; j++) {
-		// 		camera_intrinsics_matrix.at<double>(i, j) = _msg->K[i * 3 + j];
-		// 	}
-		// }
-		// for (int i = 0; i < 5; i++) {
-		// 	camera_distortion_coefficients_matrix.at<double>(0, i) = _msg->D[i];
-		// }
+        // Using camera info from topic to build camera intrinsics and distortion matrices
+        camera_intrinsics_matrix = cv::Mat(3, 3, CV_64F);
+        for (int i = 0; i < 9; i++) {
+            camera_intrinsics_matrix.at<double>(i / 3, i % 3) = _msg->k[i];
+        }
+
+        camera_distortion_coefficients_matrix = cv::Mat(1, _msg->d.size(), CV_64F);
+        for (size_t i = 0; i < _msg->d.size(); i++) {
+            camera_distortion_coefficients_matrix.at<double>(0, i) = _msg->d[i];
+        }
+
 	} else {
 		RCLCPP_WARN(get_logger(),"Received invalid camera intrinsics (K all zeros)");
 	}
 }
 void ChArUcoDetector::imageCallback(const sensor_msgs::msg::Image::ConstSharedPtr &_msg) {
-
 	if (camera_info_) {
 		if (_msg->data.empty() || _msg->step == 0) {
 			RCLCPP_WARN(get_logger(),"Discarded empty image");
@@ -292,10 +315,27 @@ void ChArUcoDetector::imageCallback(const sensor_msgs::msg::Image::ConstSharedPt
 			geometry_msgs::msg::PoseStamped charuco_pose;
 			charuco_pose.header = _msg->header;
 			fillPose(camera_rotation, camera_translation, charuco_pose);
-			charuco_pose_publisher_->publish(charuco_pose);
+			if (reference_frame_ != sensor_frame_override_) {
+				tf2::Stamped<tf2::Transform> cameraToReference;
+				cameraToReference.setIdentity();
+				try {
+				geometry_msgs::msg::TransformStamped tf_cam_to_reference =
+				tf_buffer_.lookupTransform(reference_frame_,  // target frame
+									sensor_frame_override_, // source frame
+									rclcpp::Time(0),
+									rclcpp::Duration::from_seconds(0.5));
+				geometry_msgs::msg::PoseStamped charuco_in_reference;
+				tf2::doTransform(charuco_pose, charuco_in_reference, tf_cam_to_reference);
+				charuco_pose = charuco_in_reference;
+				}
+				catch (tf2::TransformException &ex) {
+					RCLCPP_WARN(this->get_logger(), "Transform failed: %s", ex.what());
+					return;
+				}
+            }
 			transform_stamped_.header = _msg->header;
 			if (!sensor_frame_override_.empty())
-				transform_stamped_.header.frame_id = sensor_frame_override_;
+				transform_stamped_.header.frame_id = reference_frame_;
 			transform_stamped_.child_frame_id = charuco_tf_frame_;
 			transform_stamped_.transform.translation.x = charuco_pose.pose.position.x;
 			transform_stamped_.transform.translation.y = charuco_pose.pose.position.y;
@@ -377,7 +417,7 @@ bool ChArUcoDetector::detectChArUcoBoard(const cv::Mat &_image_grayscale, const 
 	if (valid_pose) {
 		if (_image_with_detection_results.needed()) {
 			float axisLength = 0.5f * (static_cast<float>(std::min(number_of_squares_in_x_, number_of_squares_in_y_) * (squares_sides_size_m_)));
-			cv::aruco::drawAxis(_image_with_detection_results, _camera_intrinsics, _camera_distortion_coefficients, _camera_rotation_out, _camera_translation_out, axisLength);
+			cv::drawFrameAxes(_image_with_detection_results, _camera_intrinsics, _camera_distortion_coefficients, _camera_rotation_out, _camera_translation_out, axisLength);
 		}
 		return true;
 	}

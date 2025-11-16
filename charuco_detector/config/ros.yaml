@@ -1,13 +1,13 @@
 charuco_detector:
   ros__parameters:
     charuco_parameters:
-      squaresSidesSizeM: 0.0200
-      markersSidesSizeM: 0.0150
+      squaresSidesSizeM: 0.025
+      markersSidesSizeM: 0.018
       numberOfBitsForMarkersSides: 4
       numberOfMarkers: 70
-      numberOfSquaresInX: 10
-      numberOfSquaresInY: 14
-      dictionaryId: 3
+      numberOfSquaresInX: 5
+      numberOfSquaresInY: 7
+      dictionaryId: 10
     function_parameters:
       use_median_blur: false
       median_blur_k_size: 6
@@ -30,17 +30,17 @@ charuco_detector:
     tf_parameters:
       use_static_tf_broadcaster: true
       tf_broadcaster_republish_rate: 10.0
-      sensor_frame_override: calib_camera
-      charuco_tf_frame: calib_charuco
+      reference_frame: camera_bottom_screw_frame
+      sensor_frame_override: camera_color_optical_frame
+      charuco_tf_frame: charuco_marker_frame
 
     subscribers:
       image_topic:
-        topic: /camera/color/image_raw
+        topic: /camera/camera/color/image_raw
         queue_size: 1
       camera_info:
-        topic: /camera/color/camera_info
-        queue_size: 1
-
+        topic: /camera/camera/color/camera_info
+                queue_size: 1
     publishers:
       image_results_publisher:
         topic: ""
