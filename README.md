@@ -13,10 +13,10 @@ The main advantage of using ChArUco patterns vs the traditional chessboards is t
 - Run charuco_detector.launch (preconfigured for the A3 (10x14) pattern in the [boards/vector_format](boards/vector_format))
   - Example for the A3 (10x14) pattern in the [boards/vector_format](boards/vector_format) folder:
     ```
-    roslaunch charuco_detector charuco_detector.launch image_topic:=/camera/image_raw camera_info_topic:=/camera/camera_info
+    ros2 launch charuco_detector charuco_detector.launch.py image_topic:=/camera/image_raw camera_info_topic:=/camera/camera_info
     ```
 
-- The 6 DoF pose will be published to TF (camera_frame_id -> charuco) and topic `$(arg image_topic)_charuco_pose`
+- The 6 DoF pose will be published to TF (reference_frame -> charuco) and topic `$(arg image_topic)_charuco_pose`
 - The results of the detection of the markers and ChArUco origin will be drawn into an image that is published to topic `$(arg image_topic)_charuco_detection`
 
 
