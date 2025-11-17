@@ -12,7 +12,7 @@
 
 // namespace charuco_detector {
 ChArUcoDetector::ChArUcoDetector() 
-	: Node("charuco_detector")
+	: Node("charuco_detector"),tf_buffer_(this->get_clock()), tf_listener_(tf_buffer_)
 	{
   		RCLCPP_INFO(get_logger(), "[ChArUcoDetector] Node started.");
 	static_tf_broadcaster_ = std::make_unique<tf2_ros::StaticTransformBroadcaster>(*this);
@@ -89,7 +89,7 @@ ChArUcoDetector::ChArUcoDetector()
 ChArUcoDetector::~ChArUcoDetector() {}
 void ChArUcoDetector::setupConfigurationFromParameterServer() {
 
-	detector_parameters_ = cv::aruco::DetectorParameters::create();
+	detector_parameters_ = cv::makePtr<cv::aruco::DetectorParameters>();
 	get_parameter("charuco_parameters.adaptiveThreshWinSizeMin", detector_parameters_->adaptiveThreshWinSizeMin);
 	get_parameter("charuco_parameters.adaptiveThreshWinSizeMax", detector_parameters_->adaptiveThreshWinSizeMax);
 	get_parameter("charuco_parameters.adaptiveThreshWinSizeStep", detector_parameters_->adaptiveThreshWinSizeStep);
@@ -164,7 +164,7 @@ void ChArUcoDetector::setupConfigurationFromParameterServer() {
 	RCLCPP_INFO(
 		this->get_logger(), "ChArUcoDetector node started with the following configuration:");
 	RCLCPP_INFO(
-		this->get_logger(), "Marker size: %f m, Marker id: %d", marker_size_, marker_id_);
+		this->get_logger(), "Checker size: %f m, Marker size: %f", squares_sides_size_m_, markers_sides_size_m_);
 	RCLCPP_INFO(
 		this->get_logger(), "Charuco board: %d squares in X, %d squares in Y", 
 		number_of_squares_in_x_, number_of_squares_in_y_);
@@ -177,11 +177,10 @@ void ChArUcoDetector::setupConfigurationFromParameterServer() {
 
 
 	if (dictionary_id_ > 0)
-		dictionary_ = cv::aruco::getPredefinedDictionary(cv::aruco::PREDEFINED_DICTIONARY_NAME(dictionary_id_));
+		dictionary_ = cv::makePtr<cv::aruco::Dictionary>(cv::aruco::getPredefinedDictionary(dictionary_id_));
 	else
-		dictionary_ = cv::aruco::generateCustomDictionary(number_of_markers_, number_of_bits_for_markers_sides_);
-	board_ = cv::aruco::CharucoBoard::create(number_of_squares_in_x_, number_of_squares_in_y_,
-											 static_cast<float>(squares_sides_size_m_), static_cast<float>(markers_sides_size_m_), dictionary_);
+		dictionary_ = cv::makePtr<cv::aruco::Dictionary>(cv::aruco::getPredefinedDictionary(cv::aruco::DICT_4X4_50));
+	board_ = cv::makePtr<cv::aruco::CharucoBoard>(cv::Size(number_of_squares_in_x_, number_of_squares_in_y_),static_cast<float>(squares_sides_size_m_), static_cast<float>(markers_sides_size_m_),*dictionary_);
 }
 void ChArUcoDetector::startDetection() {
 
