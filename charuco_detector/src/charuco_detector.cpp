@@ -273,6 +273,12 @@ void ChArUcoDetector::cameraInfoCallback(const sensor_msgs::msg::CameraInfo::Con
 	}
 }
 void ChArUcoDetector::imageCallback(const sensor_msgs::msg::Image::ConstSharedPtr &_msg) {
+    // Run detection only once every 3 frames
+	static int frame_counter = 0;
+	frame_counter++;
+	if (frame_counter % 3 != 0) return;
+
+	// Process image
 	if (camera_info_) {
 		if (_msg->data.empty() || _msg->step == 0) {
 			RCLCPP_WARN(get_logger(),"Discarded empty image");
@@ -332,6 +338,9 @@ void ChArUcoDetector::imageCallback(const sensor_msgs::msg::Image::ConstSharedPt
 					return;
 				}
             }
+			charuco_pose.header.frame_id = reference_frame_;
+			charuco_pose_publisher_->publish(charuco_pose);
+
 			transform_stamped_.header = _msg->header;
 			if (!sensor_frame_override_.empty())
 				transform_stamped_.header.frame_id = reference_frame_;
