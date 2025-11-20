@@ -16,7 +16,7 @@ The main advantage of using ChArUco patterns vs the traditional chessboards is t
     ros2 launch charuco_detector charuco_detector.launch.py image_topic:=/camera/image_raw camera_info_topic:=/camera/camera_info
     ```
 
-- The 6 DoF pose will be published to TF (reference_frame -> charuco) and topic `$(arg image_topic)_charuco_pose`
+- The 6 DoF pose will be published to TF (convert `sensor_frame_override` to `reference_frame` -> `charuco_tf_frame`) and topic `$(arg image_topic)_charuco_pose`
 - The results of the detection of the markers and ChArUco origin will be drawn into an image that is published to topic `$(arg image_topic)_charuco_detection`
 
 
