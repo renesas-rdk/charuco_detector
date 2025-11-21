@@ -11,7 +11,6 @@ find_package(rclcpp REQUIRED)
 find_package(rcl_interfaces REQUIRED)
 find_package(std_msgs REQUIRED)
 
-find_package(charuco_detector_interfaces REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(OpenCV REQUIRED)
 find_package(cv_bridge REQUIRED)
@@ -40,14 +39,14 @@ include_directories(
 )
 
 
-# add_executable(charuco_detector_node 
+# add_executable(charuco_detector_node
 #                 src/charuco_detector_node.cpp
 #                 include/charuco_detector/charuco_detector.h)
 add_library(${library_name} SHARED
   src/charuco_detector.cpp
   include/charuco_detector/charuco_detector.hpp
 )
-target_compile_features(${library_name} 
+target_compile_features(${library_name}
   PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
 target_include_directories(${library_name} PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
@@ -104,7 +103,8 @@ std_msgs
 geometry_msgs
 sensor_msgs
 image_transport
-tf2_ros)
+tf2_ros
+)
 
   
 
