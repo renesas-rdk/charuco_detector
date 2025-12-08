@@ -42,7 +42,7 @@
 
 
 // namespace charuco_detector {
-ChArUcoDetector::ChArUcoDetector() 
+ChArUcoDetector::ChArUcoDetector()
 	: Node("charuco_detector"),tf_buffer_(this->get_clock()), tf_listener_(tf_buffer_)
 	{
   		RCLCPP_INFO(get_logger(), "[ChArUcoDetector] Node started.");
@@ -172,7 +172,7 @@ void ChArUcoDetector::setupConfigurationFromParameterServer() {
 	get_parameter("function_parameters.adaptive_threshold_type", adaptive_threshold_type_);
 	get_parameter("function_parameters.adaptive_threshold_block_size", adaptive_threshold_block_size_);
 	get_parameter("function_parameters.adaptive_threshold_constant_offset_from_mean", adaptive_threshold_constant_offset_from_mean_);
-	
+
 	get_parameter("tf_parameters.use_static_tf_broadcaster", use_static_tf_broadcaster_);
 	get_parameter("tf_parameters.tf_broadcaster_republish_rate", tf_broadcaster_republish_rate_);
 	transform_stamped_valid_ = false;
@@ -186,7 +186,7 @@ void ChArUcoDetector::setupConfigurationFromParameterServer() {
 	get_parameter("publishers.image_results_publisher.latch", imageLatch);
 	image_results_publish_topic_ = image_topic_ + std::string("_charuco_detection");
 	charuco_pose_publish_topic_ = image_topic_ + std::string("_charuco_pose");
-    
+
 	if (reference_frame_.empty()) {
       reference_frame_ = sensor_frame_override_;
     }
@@ -197,13 +197,13 @@ void ChArUcoDetector::setupConfigurationFromParameterServer() {
 	RCLCPP_INFO(
 		this->get_logger(), "Checker size: %f m, Marker size: %f", squares_sides_size_m_, markers_sides_size_m_);
 	RCLCPP_INFO(
-		this->get_logger(), "Charuco board: %d squares in X, %d squares in Y", 
+		this->get_logger(), "Charuco board: %d squares in X, %d squares in Y",
 		number_of_squares_in_x_, number_of_squares_in_y_);
 	RCLCPP_INFO(
-		this->get_logger(), "Marker dictionary ID: %d, Number of bits for marker sides: %d", 
+		this->get_logger(), "Marker dictionary ID: %d, Number of bits for marker sides: %d",
 		dictionary_id_, number_of_bits_for_markers_sides_);
 	RCLCPP_INFO(
-		this->get_logger(), "TF will publish with parent frame '%s' and child frame '%s'", 
+		this->get_logger(), "TF will publish with parent frame '%s' and child frame '%s'",
 		reference_frame_.c_str(), charuco_tf_frame_.c_str());
 
 
@@ -220,10 +220,10 @@ void ChArUcoDetector::startDetection() {
   	  image_publisher_qos.transient_local();
   	}
 	image_transport_ptr_ = std::make_shared<image_transport::ImageTransport>(shared_from_this());
-	image_subscriber_ = image_transport_ptr_->subscribe(image_topic_, 10, std::bind(&ChArUcoDetector::imageCallback, 
+	image_subscriber_ = image_transport_ptr_->subscribe(image_topic_, 10, std::bind(&ChArUcoDetector::imageCallback,
 					this, std::placeholders::_1));
 
-	camera_info_subscriber_ = this->create_subscription<sensor_msgs::msg::CameraInfo>(camera_info_topic_, image_publisher_qos, 
+	camera_info_subscriber_ = this->create_subscription<sensor_msgs::msg::CameraInfo>(camera_info_topic_, image_publisher_qos,
 							std::bind(&ChArUcoDetector::cameraInfoCallback, this, std::placeholders::_1));
 	image_transport_results_ptr_ = std::make_shared<image_transport::ImageTransport>(shared_from_this());
 
@@ -259,15 +259,15 @@ void ChArUcoDetector::getCameraCalibrationCoefficient() {
 	distortion.push_back(std::stod(Camera_KD.Get("Distortion", "t1")));
 	distortion.push_back(std::stod(Camera_KD.Get("Distortion", "t2")));
 	distortion.push_back(std::stod(Camera_KD.Get("Distortion", "k3")));
-	intrinsic.push_back(std::stod(Camera_KD.Get("Intrinsic", "0_0"))); 
-	intrinsic.push_back(std::stod(Camera_KD.Get("Intrinsic", "0_1"))); 
-	intrinsic.push_back(std::stod(Camera_KD.Get("Intrinsic", "0_2"))); 
-	intrinsic.push_back(std::stod(Camera_KD.Get("Intrinsic", "1_0"))); 
-	intrinsic.push_back(std::stod(Camera_KD.Get("Intrinsic", "1_1"))); 
-	intrinsic.push_back(std::stod(Camera_KD.Get("Intrinsic", "1_2"))); 
-	intrinsic.push_back(std::stod(Camera_KD.Get("Intrinsic", "2_0"))); 
-	intrinsic.push_back(std::stod(Camera_KD.Get("Intrinsic", "2_1"))); 
-	intrinsic.push_back(std::stod(Camera_KD.Get("Intrinsic", "2_2"))); 
+	intrinsic.push_back(std::stod(Camera_KD.Get("Intrinsic", "0_0")));
+	intrinsic.push_back(std::stod(Camera_KD.Get("Intrinsic", "0_1")));
+	intrinsic.push_back(std::stod(Camera_KD.Get("Intrinsic", "0_2")));
+	intrinsic.push_back(std::stod(Camera_KD.Get("Intrinsic", "1_0")));
+	intrinsic.push_back(std::stod(Camera_KD.Get("Intrinsic", "1_1")));
+	intrinsic.push_back(std::stod(Camera_KD.Get("Intrinsic", "1_2")));
+	intrinsic.push_back(std::stod(Camera_KD.Get("Intrinsic", "2_0")));
+	intrinsic.push_back(std::stod(Camera_KD.Get("Intrinsic", "2_1")));
+	intrinsic.push_back(std::stod(Camera_KD.Get("Intrinsic", "2_2")));
 	for (int i = 0; i < 3; i++) {
 		for (int j = 0; j < 3; j++) {
 			camera_intrinsics_matrix.at<double>(i, j) = intrinsic[i * 3 + j];
@@ -385,13 +385,13 @@ void ChArUcoDetector::imageCallback(const sensor_msgs::msg::Image::ConstSharedPt
 				static_tf_broadcaster_->sendTransform(transform_stamped_);
 			else
 				tf_broadcaster_->sendTransform(transform_stamped_);
-			sensor_msgs::msg::Image::Ptr image_results_msg = cv_bridge::CvImage(_msg->header, "bgr8", image_results).toImageMsg();
+			sensor_msgs::msg::Image::SharedPtr  image_results_msg = cv_bridge::CvImage(_msg->header, "bgr8", image_results).toImageMsg();
 			image_results_publisher_.publish(image_results_msg);
 		} else {
-			sensor_msgs::msg::Image::Ptr image_filtered_msg = cv_bridge::CvImage(_msg->header, "mono8", image_grayscale).toImageMsg();
+			sensor_msgs::msg::Image::SharedPtr  image_filtered_msg = cv_bridge::CvImage(_msg->header, "mono8", image_grayscale).toImageMsg();
 			image_results_publisher_.publish(image_filtered_msg);
 		}
-	} 
+	}
 	else {
 		RCLCPP_WARN(get_logger(),"Discarded image because a valid CameraInfo was not received yet");
 	}
