@@ -7,13 +7,13 @@ The main advantage of using ChArUco patterns vs the traditional chessboards is t
 
 ## Usage
 
-- Choose and print a pattern from the [boards/vector_format](boards/vector_format) folder according to your camera work area or [create a new one](https://calib.io/pages/camera-calibration-pattern-generator).
+- Choose and print a pattern from the [config/boards](config/boards) folder according to your camera work area or [create a new one](https://calib.io/pages/camera-calibration-pattern-generator).
 - Update the [launch/charuco_detector.launch](launch/charuco_detector.launch) parameters according to the pattern you are going to use and your camera driver topics (image_raw and camera_info).
 - Run your camera driver
-- Run charuco_detector.launch (preconfigured for the A3 (10x14) pattern in the [boards/vector_format](boards/vector_format))
-  - Example for the A3 (10x14) pattern in the [boards/vector_format](boards/vector_format) folder:
+- Run charuco_detector.launch (preconfigured for the A4 (5x7) pattern in the [config/boards](config/boards))
+  - Example for the A4 (5x7) pattern in the [config/boards](config/boards) folder:
     ```
-    ros2 launch charuco_detector charuco_detector.launch.py image_topic:=/camera/image_raw camera_info_topic:=/camera/camera_info
+    ros2 launch charuco_detector charuco_detector.launch.py image_topic:=/camera/camera/color/image_raw camera_info_topic:=/camera/camera/color/camera_info
     ```
 
 - The 6 DoF pose will be published to TF (convert `sensor_frame_override` to `reference_frame` -> `charuco_tf_frame`) and topic `$(arg image_topic)_charuco_pose`
