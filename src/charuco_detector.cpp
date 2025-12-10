@@ -243,40 +243,7 @@ void ChArUcoDetector::startDetection() {
 		// rclcpp::spin(node_handle_);
 	}
 }
-void ChArUcoDetector::getCameraCalibrationCoefficient() {
 
-	inih::INIReader Camera_KD{file_path_};
-
-	if (Camera_KD.ParseError() != 0) {
-    	std::cout << "Can't load 'camera_calibration.ini'\n";
-    	return;
-	}
-	camera_intrinsics_matrix = cv::Mat::zeros(3, 3, CV_64F);
-	camera_distortion_coefficients_matrix = cv::Mat::zeros(1, 5, CV_64F);
-
-	distortion.push_back(std::stod(Camera_KD.Get("Distortion", "k1")));
-	distortion.push_back(std::stod(Camera_KD.Get("Distortion", "k2")));
-	distortion.push_back(std::stod(Camera_KD.Get("Distortion", "t1")));
-	distortion.push_back(std::stod(Camera_KD.Get("Distortion", "t2")));
-	distortion.push_back(std::stod(Camera_KD.Get("Distortion", "k3")));
-	intrinsic.push_back(std::stod(Camera_KD.Get("Intrinsic", "0_0")));
-	intrinsic.push_back(std::stod(Camera_KD.Get("Intrinsic", "0_1")));
-	intrinsic.push_back(std::stod(Camera_KD.Get("Intrinsic", "0_2")));
-	intrinsic.push_back(std::stod(Camera_KD.Get("Intrinsic", "1_0")));
-	intrinsic.push_back(std::stod(Camera_KD.Get("Intrinsic", "1_1")));
-	intrinsic.push_back(std::stod(Camera_KD.Get("Intrinsic", "1_2")));
-	intrinsic.push_back(std::stod(Camera_KD.Get("Intrinsic", "2_0")));
-	intrinsic.push_back(std::stod(Camera_KD.Get("Intrinsic", "2_1")));
-	intrinsic.push_back(std::stod(Camera_KD.Get("Intrinsic", "2_2")));
-	for (int i = 0; i < 3; i++) {
-		for (int j = 0; j < 3; j++) {
-			camera_intrinsics_matrix.at<double>(i, j) = intrinsic[i * 3 + j];
-		}
-	}
-	for (int i = 0; i < 5; i++) {
-		camera_distortion_coefficients_matrix.at<double>(0, i) = distortion[i];
-	}
-}
 void ChArUcoDetector::cameraInfoCallback(const sensor_msgs::msg::CameraInfo::ConstSharedPtr &_msg) {
 	bool valid_camera_info = false;
 	for (size_t i = 0; i < _msg->k.size(); ++i) {
@@ -286,7 +253,6 @@ void ChArUcoDetector::cameraInfoCallback(const sensor_msgs::msg::CameraInfo::Con
 		}
 	}
 	if (valid_camera_info) {
-		// getCameraCalibrationCoefficient();
 		camera_info_ = _msg;
         // Using camera info from topic to build camera intrinsics and distortion matrices
         camera_intrinsics_matrix = cv::Mat(3, 3, CV_64F);
