@@ -12,7 +12,7 @@ def generate_launch_description():
 
     charuco_detector_share_dir = get_package_share_directory('charuco_detector')
     ros_param_file = LaunchConfiguration('ros_param_file', default = charuco_detector_share_dir + '/config/ros.yaml')
-    charuco_param_file = LaunchConfiguration('charuco_param_file', default = charuco_detector_share_dir + '/yaml/charuco.yaml')
+    charuco_param_file = LaunchConfiguration('charuco_param_file', default = charuco_detector_share_dir + '/config/charuco.yaml')
 
 
     declare_ros_param_file_cmd = DeclareLaunchArgument(
@@ -22,7 +22,7 @@ def generate_launch_description():
 
     declare_charuco_param_file_cmd = DeclareLaunchArgument(
       'charuco_param_file',
-      default_value = charuco_detector_share_dir + '/yaml/charuco.yaml',
+      default_value = charuco_detector_share_dir + '/config/charuco.yaml',
       description = 'Path to file with charuco related config')  
     
 
