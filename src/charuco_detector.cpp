@@ -324,7 +324,7 @@ void ChArUcoDetector::imageCallback(const sensor_msgs::msg::Image::ConstSharedPt
 				geometry_msgs::msg::TransformStamped tf_cam_to_reference =
 				tf_buffer_.lookupTransform(reference_frame_,  // target frame
 									sensor_frame_override_, // source frame
-									rclcpp::Time(0),
+									_msg->header.stamp,
 									rclcpp::Duration::from_seconds(0.5));
 				geometry_msgs::msg::PoseStamped charuco_in_reference;
 				tf2::doTransform(charuco_pose, charuco_in_reference, tf_cam_to_reference);
@@ -404,7 +404,9 @@ bool ChArUcoDetector::detectChArUcoBoard(const cv::Mat &_image_grayscale, const 
 																   _camera_intrinsics, _camera_distortion_coefficients);
 
 	bool valid_pose = false;
-	if (_camera_intrinsics.total() != 0)
+	if (_camera_intrinsics.total() != 0 &&
+		charuco_corners.size() >= 6 &&
+		charuco_ids.size() == charuco_corners.size())
 		valid_pose = cv::aruco::estimatePoseCharucoBoard(charuco_corners, charuco_ids, board_, _camera_intrinsics, _camera_distortion_coefficients,
 														 _camera_rotation_out, _camera_translation_out);
 	if (_image_with_detection_results.needed()) {
