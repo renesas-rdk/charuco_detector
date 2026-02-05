@@ -5,8 +5,8 @@ charuco_detector:
       markersSidesSizeM: 0.018
       numberOfBitsForMarkersSides: 4
       numberOfMarkers: 70
-      numberOfSquaresInX: 5
-      numberOfSquaresInY: 7
+      numberOfSquaresInX: 7
+      numberOfSquaresInY: 5
       dictionaryId: 10
     function_parameters:
       use_median_blur: false
