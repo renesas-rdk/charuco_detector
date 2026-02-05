@@ -4,6 +4,9 @@ Detector of [ChArUco patterns](https://docs.opencv.org/master/df/d4a/tutorial_ch
 
 The main advantage of using ChArUco patterns vs the traditional chessboards is their ability to reliably estimate the board 6 DoF pose even if some of the squares / markers are occluded or outside of the image field of view. This is useful for calibrating cameras and also for calculating coordinate systems for robotics applications.
 
+## Support platforms
+- Ubuntu 24.04 / ROS2 Jazzy
+- OpenCV 4.6.0
 
 ## Usage
 

@@ -120,7 +120,7 @@ ChArUcoDetector::ChArUcoDetector()
 ChArUcoDetector::~ChArUcoDetector() {}
 void ChArUcoDetector::setupConfigurationFromParameterServer() {
 
-	detector_parameters_ = cv::makePtr<cv::aruco::DetectorParameters>();
+	detector_parameters_ = cv::aruco::DetectorParameters::create();
 	get_parameter("charuco_parameters.adaptiveThreshWinSizeMin", detector_parameters_->adaptiveThreshWinSizeMin);
 	get_parameter("charuco_parameters.adaptiveThreshWinSizeMax", detector_parameters_->adaptiveThreshWinSizeMax);
 	get_parameter("charuco_parameters.adaptiveThreshWinSizeStep", detector_parameters_->adaptiveThreshWinSizeStep);
@@ -208,10 +208,11 @@ void ChArUcoDetector::setupConfigurationFromParameterServer() {
 
 
 	if (dictionary_id_ > 0)
-		dictionary_ = cv::makePtr<cv::aruco::Dictionary>(cv::aruco::getPredefinedDictionary(dictionary_id_));
+		dictionary_ = cv::aruco::getPredefinedDictionary(cv::aruco::PREDEFINED_DICTIONARY_NAME(dictionary_id_));
 	else
-		dictionary_ = cv::makePtr<cv::aruco::Dictionary>(cv::aruco::getPredefinedDictionary(cv::aruco::DICT_4X4_50));
-	board_ = cv::makePtr<cv::aruco::CharucoBoard>(cv::Size(number_of_squares_in_x_, number_of_squares_in_y_),static_cast<float>(squares_sides_size_m_), static_cast<float>(markers_sides_size_m_),*dictionary_);
+		dictionary_ = cv::aruco::generateCustomDictionary(number_of_markers_, number_of_bits_for_markers_sides_);
+	board_ = cv::aruco::CharucoBoard::create(number_of_squares_in_x_, number_of_squares_in_y_,
+											 static_cast<float>(squares_sides_size_m_), static_cast<float>(markers_sides_size_m_), dictionary_);
 }
 void ChArUcoDetector::startDetection() {
 
