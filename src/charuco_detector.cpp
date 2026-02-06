@@ -117,7 +117,22 @@ ChArUcoDetector::ChArUcoDetector()
 	declare_parameter("publishers.image_results_publisher.latch", false);
 	}
 
-ChArUcoDetector::~ChArUcoDetector() {}
+ChArUcoDetector::~ChArUcoDetector() {
+    // Shutdown image transport subscribers/publishers first
+    if (image_subscriber_) {
+        image_subscriber_.shutdown();
+    }
+    if (image_results_publisher_) {
+        image_results_publisher_.shutdown();
+    }
+
+    // Reset shared pointers in correct order
+    image_transport_ptr_.reset();
+    image_transport_results_ptr_.reset();
+
+    RCLCPP_INFO(get_logger(), "[ChArUcoDetector] Node destroyed cleanly.");
+}
+
 void ChArUcoDetector::setupConfigurationFromParameterServer() {
 
 	detector_parameters_ = cv::aruco::DetectorParameters::create();
