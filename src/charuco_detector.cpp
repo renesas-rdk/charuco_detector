@@ -314,9 +314,10 @@ void ChArUcoDetector::cameraInfoCallback(const sensor_msgs::msg::CameraInfo::Con
       camera_intrinsics_matrix.at<double>(i / 3, i % 3) = _msg->k[i];
     }
 
-    camera_distortion_coefficients_matrix = cv::Mat(1, _msg->d.size(), CV_64F);
-    for (size_t i = 0; i < _msg->d.size(); i++) {
-      camera_distortion_coefficients_matrix.at<double>(0, i) = _msg->d[i];
+    const int num_distortion_coeffs = static_cast<int>(_msg->d.size());
+    camera_distortion_coefficients_matrix = cv::Mat(1, num_distortion_coeffs, CV_64F);
+    for (int i = 0; i < num_distortion_coeffs; i++) {
+      camera_distortion_coefficients_matrix.at<double>(0, i) = _msg->d[static_cast<size_t>(i)];
     }
 
   } else {
